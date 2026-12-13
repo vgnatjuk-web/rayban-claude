@@ -278,7 +278,7 @@ class Speaker(context: Context, private val store: SecureStore) {
       if (ok.exceptionOrNull() is kotlinx.coroutines.CancellationException) throw ok.exceptionOrNull()!!
       Log.w(TAG, "Cartesia fallita, uso un'altra voce", ok.exceptionOrNull())
     }
-    if (engine != SecureStore.ENGINE_ANDROID && engine != SecureStore.ENGINE_CARTESIA && neural.isDownloaded(NeuralVoice.forLanguage(store.piperVoice))) {
+    if (engine != SecureStore.ENGINE_ANDROID && engine != SecureStore.ENGINE_CARTESIA && NeuralVoice.hasVoice() && neural.isDownloaded(NeuralVoice.forLanguage(store.piperVoice))) {
       val spoken = if (Lang.isItalian) Pronuncia.forEspeak(text) else text
       val ok = runCatching { neural.speak(NeuralVoice.forLanguage(store.piperVoice), spoken, attributes(overCall)) }
       if (ok.isSuccess) return

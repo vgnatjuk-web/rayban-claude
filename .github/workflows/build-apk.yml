@@ -62,8 +62,10 @@ jobs:
           elif [ -f ~/.signing/release.jks ]; then
             echo "::warning::Using the legacy keystore from the Actions cache. Move it to repository secrets, then delete the cache."
           else
-            echo "::error::No signing key. Set SIGNING_KEYSTORE_B64 and SIGNING_STORE_PASSWORD in repository secrets."
-            exit 1
+            # Personal fork: create a key once and keep it in the Actions cache.
+            openssl rand -hex 16 > ~/.signing/pw
+            keytool -genkeypair -keystore ~/.signing/release.jks -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Personal build" -storepass "$(cat ~/.signing/pw)" -keypass "$(cat ~/.signing/pw)"
           fi
           PW="$(cat ~/.signing/pw)"
           echo "::add-mask::$PW"
@@ -73,6 +75,14 @@ jobs:
             echo "SIGNING_KEY_PASSWORD=$PW"
             echo "SIGNING_KEY_ALIAS=$KEY_ALIAS"
           } >> "$GITHUB_ENV"
+
+      - name: Save signing key cache
+        if: steps.secrets.outputs.set != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.signing
+          key: signing-keystore-v1
 
       # Voce neurale sul telefono (Piper via sherpa-onnx, gratis e offline): librerie native.
       - name: Download sherpa-onnx native libs

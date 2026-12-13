@@ -248,7 +248,7 @@ object Assistant {
             cartesiaVoiceName = store.cartesiaVoiceName,
             voiceEngine = store.voiceEngine,
             piperVoice = NeuralVoice.forLanguage(store.piperVoice),
-            piperReady = speaker.neural.isDownloaded(NeuralVoice.forLanguage(store.piperVoice)),
+            piperReady = NeuralVoice.hasVoice() && speaker.neural.isDownloaded(NeuralVoice.forLanguage(store.piperVoice)),
         )
       }
 
@@ -275,7 +275,7 @@ object Assistant {
 
   /** Scarica (se serve) e scalda la voce neurale scelta. */
   fun prepareVoice(onlyUnmetered: Boolean = false) {
-    if (store.voiceEngine != SecureStore.ENGINE_PIPER) return
+    if (store.voiceEngine != SecureStore.ENGINE_PIPER || !NeuralVoice.hasVoice()) return
     val id = NeuralVoice.forLanguage(store.piperVoice)
     if (_ui.value.voiceDownload != null) return
     scope.launch {

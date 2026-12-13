@@ -13,7 +13,7 @@ import java.util.Locale
  */
 object Lang {
   /** Languages with a full translation. English is the default (res/values). */
-  val SUPPORTED = listOf("en", "it", "es", "fr", "de", "pt")
+  val SUPPORTED = listOf("en", "it", "es", "fr", "de", "pt", "uk")
 
   private var app: Context? = null
 
@@ -43,6 +43,7 @@ object Lang {
       return when (l.language) {
         "en" -> "en-US"
         "pt" -> "pt-BR"
+        "uk" -> "uk-UA"
         else -> "${l.language}-${l.language.uppercase()}"
       }
     }

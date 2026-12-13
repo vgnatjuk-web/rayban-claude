@@ -523,7 +523,7 @@ private fun VoicePanel(ui: Assistant.UiState) {
     )
     Spacer(Modifier.height(12.dp))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      NeuralVoice.forCurrentLanguage().forEach { v ->
+      (if (NeuralVoice.hasVoice()) NeuralVoice.forCurrentLanguage() else emptyList()).forEach { v ->
         val selected = ui.voiceEngine == SecureStore.ENGINE_PIPER && ui.piperVoice == v.id
         val downloaded = runCatching { Assistant.speaker.neural.isDownloaded(v.id) }.getOrDefault(false)
         VoiceOption(
@@ -539,7 +539,7 @@ private fun VoicePanel(ui: Assistant.UiState) {
           Assistant.setVoice(SecureStore.ENGINE_PIPER, v.id)
         }
       }
-      VoiceOption(stringResource(R.string.voice_google), stringResource(R.string.voice_google_sub), ui.voiceEngine == SecureStore.ENGINE_ANDROID) {
+      VoiceOption(stringResource(R.string.voice_google), stringResource(R.string.voice_google_sub), ui.voiceEngine == SecureStore.ENGINE_ANDROID || (ui.voiceEngine == SecureStore.ENGINE_PIPER && !NeuralVoice.hasVoice())) {
         Assistant.setVoice(SecureStore.ENGINE_ANDROID, ui.piperVoice)
       }
       VoiceOption(

@@ -288,6 +288,9 @@ class NeuralVoice(context: Context) {
     /** Old default (Italian), still the stored value for existing installs. */
     const val DEFAULT = "it_IT-paola-medium"
 
+    /** False when there is no neural voice for the app's language: use the Android voice then. */
+    fun hasVoice(): Boolean = VOICES.any { it.lang == Lang.code }
+
     /** Voices for the app's current language. */
     fun forCurrentLanguage(): List<VoiceModel> = VOICES.filter { it.lang == Lang.code }.ifEmpty { VOICES.filter { it.lang == "en" } }
 

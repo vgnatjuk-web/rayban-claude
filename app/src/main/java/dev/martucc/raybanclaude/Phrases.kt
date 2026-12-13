@@ -27,7 +27,7 @@ object Phrases {
     get() = pick(CANCEL)
 
   /** Leaves the live translator (any language, since the other person may say it too). */
-  val translatorStop: Set<String> = setOf("stop", "basta", "exit", "alto", "arrêt", "arrete", "halt", "pare", "para")
+  val translatorStop: Set<String> = setOf("stop", "basta", "exit", "alto", "arrêt", "arrete", "halt", "pare", "para", "стоп", "досить")
 
   private val STOP =
       mapOf(
@@ -72,6 +72,7 @@ object Phrases {
                   "até logo", "ate logo", "boa noite", "é tudo", "e tudo", "mais nada", "não", "nao", "silêncio",
                   "cala a boca",
               ),
+          "uk" to setOf("стоп", "досить", "все", "це все", "нічого", "скасуй", "відміна", "не треба", "ні дякую", "дякую", "дуже дякую", "окей дякую", "добре дякую", "бувай", "до побачення", "на добраніч", "ні", "тихо", "замовкни", "годі", "припини"),
       )
 
   private val STOP_START =
@@ -82,6 +83,7 @@ object Phrases {
           "fr" to setOf("arrête", "arrete", "annule", "laisse tomber"),
           "de" to setOf("stopp", "halt", "abbrechen", "vergiss es"),
           "pt" to setOf("para", "pare", "basta", "cancela", "deixa"),
+          "uk" to setOf("стоп", "досить", "скасуй", "припини", "годі"),
       )
 
   private val YES =
@@ -92,6 +94,7 @@ object Phrases {
           "fr" to setOf("oui", "ouais", "envoie", "envoie-le", "vas-y", "vas", "exact", "parfait", "d'accord", "daccord"),
           "de" to setOf("ja", "jawohl", "genau", "senden", "schick", "schicken", "richtig", "perfekt", "klar"),
           "pt" to setOf("sim", "manda", "envia", "pode", "claro", "isso", "exato", "certo", "perfeito"),
+          "uk" to setOf("так", "ага", "окей", "добре", "надішли", "надсилай", "відправ", "відправляй", "давай", "звісно", "правильно", "вірно", "чудово"),
       )
 
   private val NO =
@@ -102,6 +105,7 @@ object Phrases {
           "fr" to setOf("non", "annule", "attends", "arrête", "arrete", "change", "faux"),
           "de" to setOf("nein", "abbrechen", "warte", "stopp", "halt", "ändern", "aendern", "falsch"),
           "pt" to setOf("não", "nao", "cancela", "espera", "para", "muda", "errado"),
+          "uk" to setOf("ні", "скасуй", "відміна", "зачекай", "почекай", "стоп", "зміни", "неправильно"),
       )
 
   private val CANCEL =
@@ -112,5 +116,6 @@ object Phrases {
           "fr" to setOf("annule", "non", "attends", "arrête", "arrete"),
           "de" to setOf("abbrechen", "nein", "warte", "stopp", "halt", "falsch"),
           "pt" to setOf("cancela", "não", "nao", "espera", "para", "errado"),
+          "uk" to setOf("скасуй", "відміна", "ні", "зачекай", "почекай", "стоп", "неправильно"),
       )
 }
