@@ -68,7 +68,6 @@ class GlassesManager(private val context: Context, private val scope: CoroutineS
   private var sessionJobs = mutableListOf<Job>()
   private val cameraMutex = Mutex()
   private var started = false
-  private var retryJob: Job? = null
   @Volatile private var lastDevices = 0
 
   /** Da chiamare dopo Wearables.initialize(). */
@@ -149,42 +148,22 @@ class GlassesManager(private val context: Context, private val scope: CoroutineS
                 created.state.collect { s ->
                   _state.value = _state.value.copy(session = s)
                   if (s == DeviceSessionState.STARTED) {
-                    retryJob?.cancel()
                     // Errori di collegamento vecchi non servono piu'.
                     if (_state.value.lastError?.startsWith(CONNECT_PREFIX) == true) clearError()
                     refreshCameraPermission()
                   }
-                  if (s in TERMINAL_SESSION && users > 0) scheduleRetry()
+                  if (s in TERMINAL_SESSION && users > 0) setError("Сесія окулярів обірвалася: $s")
                 }
               }
           sessionJobs +=
               scope.launch {
-                created.errors.collect { e -> Log.w(TAG, "Sessione: ${e.description}") }
+                created.errors.collect { e -> setError("Сесія окулярів: ${e.description}") }
               }
           created.start()
         }
         .onFailure { error, _ ->
-          // Succede spesso all'avvio: gli occhiali risultano visibili ma non ancora pronti.
-          // Riproviamo da soli invece di mostrare un errore.
-          Log.w(TAG, "createSession: ${error.description}")
-          if (users > 0) scheduleRetry()
-        }
-  }
-
-  private fun scheduleRetry() {
-    if (retryJob?.isActive == true) return
-    retryJob =
-        scope.launch {
-          var wait = 2_000L
-          repeat(8) {
-            delay(wait)
-            if (lastDevices == 0 || users == 0) return@launch
-            val s = session
-            if (s != null && s.state.value !in TERMINAL_SESSION) return@launch
-            session = null
-            ensureSession()
-            wait = (wait * 2).coerceAtMost(30_000L)
-          }
+          // Test build: one attempt only, and show why it failed.
+          setError("Не вдалося відкрити сесію: ${error.description}")
         }
   }
 
@@ -275,7 +254,6 @@ class GlassesManager(private val context: Context, private val scope: CoroutineS
   }
 
   private fun stopSessionNow() {
-    retryJob?.cancel()
     val s = session ?: return
     session = null
     sessionJobs.forEach { it.cancel() }
@@ -292,10 +270,8 @@ class GlassesManager(private val context: Context, private val scope: CoroutineS
     while (System.currentTimeMillis() < deadline) {
       val s = session
       if (s != null && s.state.value == DeviceSessionState.STARTED) return s
-      if (s == null || s.state.value in TERMINAL_SESSION) {
-        session = null
-        ensureSession()
-      }
+      // Test build: no reconnect loop.
+      if (s == null || s.state.value in TERMINAL_SESSION) return null
       delay(300)
     }
     return null
