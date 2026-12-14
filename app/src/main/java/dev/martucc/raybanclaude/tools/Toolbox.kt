@@ -146,7 +146,7 @@ class Toolbox(
           "chiama",
           "Telefonata normale col dialer del telefono (mai WhatsApp) a un contatto della rubrica. " +
               "L'app annuncia il nome e aspetta tre secondi: se l'utente dice 'annulla' non chiama.",
-          listOf(str("nome", "Nome del contatto come detto dall'utente", required = true)),
+          listOf(str("nome", "Contact name in its dictionary (nominative) form, in the script it is likely saved in. If no contact is found, call again with a shorter form (first name only) or transliterated between Cyrillic and Latin before giving up.", required = true)),
       ) { a ->
         val who = a.str("nome") ?: return@AgentTool fail("Manca il nome del contatto.")
         ok(callWithCountdown(who))

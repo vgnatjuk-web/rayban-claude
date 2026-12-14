@@ -94,7 +94,8 @@ class PhoneActions(private val context: Context) {
   private fun normalize(s: String): String =
       Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
           .replace(Regex("\\p{M}"), "")
-          .replace(Regex("[^a-z0-9 ]"), " ")
+          .replace(Regex("['’ʼ`]"), "")
+          .replace(Regex("[^\\p{L}\\p{N} ]"), " ")
           .replace(Regex("\\s+"), " ")
           .trim()
 }

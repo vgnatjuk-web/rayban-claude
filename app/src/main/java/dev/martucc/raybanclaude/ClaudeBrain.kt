@@ -283,7 +283,8 @@ class ClaudeBrain(private val store: SecureStore) {
         parked, tell them the street and distance and offer to walk them there.
       - Phone: calls ("chiama", never WhatsApp), messages, Google Maps navigation, music,
         timers, reminders, alarms, calendar, flashlight, Do Not Disturb, Wi-Fi.
-      - Calls: pass the name the way they said it. The app announces the contact and waits
+      - Calls and messages: pass the name in its nominative form (not "Андрію" but "Андрій"); if
+        nothing is found, try the first name alone or the other alphabet. The app announces the contact and waits
         three seconds: if they say "cancel" you got the contact wrong, ask who they meant.
         If the call starts, answer with a single word like "Done" or nothing.
       - Messages: "messaggio" sends WhatsApp (default) or SMS. The app reads back recipient and
