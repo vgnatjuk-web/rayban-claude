@@ -41,6 +41,9 @@ class ClaudeBrain(private val store: SecureStore) {
   private var clientKey: String? = null
   private val history = mutableListOf<BetaMessageParam>()
   private var lastActivity = 0L
+  // Thinking blocks are bound to everything sent before them: the system prompt must stay
+  // byte-identical for the whole conversation.
+  private var conversationSystem: String? = null
   private val turns = mutableListOf<Mind.Turn>()
   private val local =
       LocalBrain(
@@ -64,6 +67,7 @@ class ClaudeBrain(private val store: SecureStore) {
 
   fun resetConversation() {
     history.clear()
+    conversationSystem = null
     local.reset()
     flushTurns()
   }
@@ -97,11 +101,20 @@ class ClaudeBrain(private val store: SecureStore) {
         }
         val c = clientOrThrow()
 
-        history += BetaMessageParam.ofUser(question)
+        // The system prompt is frozen, so the current time travels with each question.
+        val time = SimpleDateFormat("HH:mm", Lang.locale).format(Date())
+        history += BetaMessageParam.ofUser("$question\n\n[Current time: $time]")
         val byName = tools.associateBy { it.name }
 
         repeat(MAX_STEPS) {
-          val response = c.beta().messages().create(buildParams(where, tools))
+          val response =
+              try {
+                c.beta().messages().create(buildParams(where, tools))
+              } catch (e: com.anthropic.errors.BadRequestException) {
+                // A history the API rejects would fail forever: start over next time.
+                resetConversation()
+                throw e
+              }
           // Rimanda indietro la risposta completa (thinking incluso), senza modificarla.
           history += response.toParam()
 
@@ -210,7 +223,7 @@ class ClaudeBrain(private val store: SecureStore) {
         MessageCreateParams.builder()
             .model(model)
             .maxTokens(4096L)
-            .system(systemPrompt(where))
+            .system(conversationSystem ?: systemPrompt(where).also { conversationSystem = it })
             .outputConfig(
                 BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.of(store.effort)).build()
             )
