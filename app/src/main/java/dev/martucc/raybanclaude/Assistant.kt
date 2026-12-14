@@ -852,7 +852,7 @@ object Assistant {
           Lang.str(R.string.err_offline)
         } catch (e: AnthropicServiceException) {
           Log.e(TAG, "API error", e)
-          Lang.str(R.string.err_api_status, e.statusCode())
+          Lang.str(R.string.err_api_status, e.statusCode()) + " " + e.message.orEmpty().take(300)
         } catch (e: Exception) {
           Log.e(TAG, "ask failed", e)
           Lang.str(R.string.err_wrong, e.message ?: "")
